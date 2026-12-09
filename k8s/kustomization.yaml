@@ -5,6 +5,7 @@ namespace: petitions
 
 resources:
 - app-deploy.yaml
+- https-redirect.yaml
 - netpol.yaml
 
 # Shared Django deployment: https://forge.rrchnm.internal/rrchnm-systems/k8s-django
