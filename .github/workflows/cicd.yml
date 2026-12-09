@@ -1,0 +1,30 @@
+name: Django CI and k0s deployment
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: [k8s/kustomization.yaml]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deployment:
+    permissions:
+      contents: write   # the reusable pins the digest back to this repository
+    uses: chnm/.github/.github/workflows/django--k0s.yml@33481c3e14d9ca408396865acec1ca1b3664110d # pinned; bump deliberately
+    with:
+      image: rrchnm/va-petitions
+      # Argo CD tracks main (petitions.rrchnm.org). Pull requests only build.
+      ref: main
+    secrets:
+      ZOT_TOKEN: ${{ secrets.ZOT_TOKEN }}
+      # Org pin GitHub App: main's ruleset must let it push the digest pin.
+      PIN_APP_PRIVATE_KEY: ${{ secrets.PIN_APP_PRIVATE_KEY }}
