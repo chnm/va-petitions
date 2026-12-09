@@ -26,3 +26,7 @@ statement.md
 Dockerfile
 .dockerignore
 README.md
+docker-compose.yml
+docker-compose.yml.j2
+.github
+k8s

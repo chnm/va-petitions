@@ -1,0 +1,16 @@
+---
+# This app's deployment parameters, read by the rrchnm-systems/k8s-django
+# components (keys documented in that repo's README). Not name-hashed: the
+# components' restore Job references it by name. No DB_NAME or DB_USER: the
+# database is the SQLite file on the sqlite PVC (components/sqlite).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-deploy
+  annotations: { argocd.argoproj.io/sync-wave: "-2" }
+data:
+  APP: petitions
+  FQDN: petitions.rrchnm.org
+  APP_SECRET: eso/petitions
+  RESTIC_REPO: petitions.rrchnm.org
+  RESTIC_SECRET: eso/restic-petitions

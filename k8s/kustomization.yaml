@@ -1,0 +1,60 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: petitions
+
+resources:
+- app-deploy.yaml
+- netpol.yaml
+
+# Shared Django deployment: https://forge.rrchnm.internal/rrchnm-systems/k8s-django
+# Pinned by commit; bump every ref together. SQLite on a PVC instead of
+# Postgres; sqlite goes after backup so the backup copies the database file.
+components:
+- https://forge.rrchnm.internal/rrchnm-systems/k8s-django//components/app?ref=f0e8005e23d0591cabb740b91885d7f646efe22c
+- https://forge.rrchnm.internal/rrchnm-systems/k8s-django//components/backup?ref=f0e8005e23d0591cabb740b91885d7f646efe22c
+- https://forge.rrchnm.internal/rrchnm-systems/k8s-django//components/sqlite?ref=f0e8005e23d0591cabb740b91885d7f646efe22c
+
+# Comments go here, never inside a `patch: |-` body or above a `- patch:`
+# item: CI's `kustomize edit set image` copies `#` lines out of block scalars
+# as new comments on every digest pin, and hoists item comments above
+# `patches:`.
+#
+# Backup at 04:45 ET, clear of apiary 02:45, relec 03:15, canary 03:30,
+# ct 03:45, dissdb 04:15, whiteboard 05:00.
+patches:
+- patch: |-
+    - op: replace
+      path: /spec/schedule
+      value: "45 4 * * *"
+  target:
+    kind: CronJob
+    name: postgres-backup
+
+# Copy the pinned image into IMAGE_DIGEST. Must live here: replacements in
+# components run before `images:` below.
+replacements:
+- source:
+    fieldPath: spec.template.spec.containers.[name=app].image
+    kind: Deployment
+    name: app
+    options:
+      delimiter: '@'
+      index: 1
+  targets:
+  - fieldPaths:
+    - spec.template.spec.containers.[name=app].env.[name=IMAGE_DIGEST].value
+    select:
+      kind: Deployment
+      name: app
+
+# Two entries on purpose: `app` -> the real name, then the real name -> its
+# digest. CI (chnm/.github update-deploy-digests) pins with
+# `kustomize edit set image` and only updates an entry named after the real
+# image. Keep that the only `digest:` line; the first main build replaces
+# this placeholder.
+images:
+- name: app
+  newName: oci.rrchnm.internal/rrchnm/va-petitions
+- digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  name: oci.rrchnm.internal/rrchnm/va-petitions

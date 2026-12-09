@@ -43,9 +43,19 @@ SECRET_KEY = env(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env("DEBUG")
 
+# Only the trusted Gateway supplies this header; pods are not publicly exposed.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+# Tests and plain-HTTP local containers with DEBUG off turn this off.
+SECURE_SSL_REDIRECT = env.bool("DJANGO_SECURE_SSL_REDIRECT", default=not DEBUG)
+SECURE_HSTS_SECONDS = 0 if DEBUG else 3600
+# Subdomain and preload scope belong to the rrchnm.org domain owner.
+SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
+
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["localhost"])
-# Always allow the container-internal loopback (local runserver and anything
-# polling the /health/ endpoint) regardless of the public DJANGO_ALLOWED_HOSTS.
+# Always allow the container-internal loopback (local runserver) regardless of
+# the public DJANGO_ALLOWED_HOSTS.
 ALLOWED_HOSTS += ["localhost", "127.0.0.1"]
 
 CSRF_TRUSTED_ORIGINS = env.list(
@@ -86,6 +96,8 @@ UNFOLD = {
 TAILWIND_APP_NAME = "theme"
 
 MIDDLEWARE = [
+    # First, so probes skip ALLOWED_HOSTS and the HTTPS redirect.
+    "config.middleware.HealthCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
     # WhiteNoise serves collected static files in production; per its docs it
     # must sit directly after SecurityMiddleware.

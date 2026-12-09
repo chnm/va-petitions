@@ -32,6 +32,15 @@ uv run python manage.py tailwind start
 uv run python manage.py runserver
 ```
 
+## Deployment
+
+Production is <https://petitions.rrchnm.org> on the RRCHNM k0s cluster. A push
+to `main` builds the image, pins its digest in `k8s/kustomization.yaml`, and
+Argo CD deploys the `k8s/` overlay, built from the shared
+[k8s-django](https://forge.rrchnm.internal/rrchnm-systems/k8s-django)
+components. The SQLite database lives on a volume at `/data` and is backed up
+nightly.
+
 ## Data
 
 Petition data is imported from a CSV export of the LVA catalog. Geographic assignments use the spreadsheet's binary county columns to map petitions to modern counties across four states. The original `Locality` field is preserved but not used for geographic lookups, as historical county names often don't correspond to modern boundaries.
