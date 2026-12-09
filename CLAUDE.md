@@ -44,7 +44,7 @@ uv run python manage.py geocode_counties [--overwrite]         # Populate county
 - `/map/county/<slug>/` — AJAX endpoint returning petitions for a county (JSON); honors `?subject=&from=&to=` filters
 - `/search/?q=` — Server-side search across title, description, locality, subjects
 - `/resources/` — Educational Resources cards (`Resource`), linking out to teachinghistory.org
-- `/health/` — Liveness check returning `{"status":"ok","code":200}` for the Docker host to poll
+- `/health/` — Readiness check (`config/middleware.py`): `{"status":"ok","code":200}`, or 503 until the SQLite database is reachable and migrated
 - `/#about` — About section on home page
 - `/admin/` — Django admin
 
