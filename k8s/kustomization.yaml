@@ -57,5 +57,5 @@ replacements:
 images:
 - name: app
   newName: oci.rrchnm.internal/rrchnm/va-petitions
-- digest: sha256:faa86d0b2db43bab4827ee857cb89a8ad05d01874979caa2eb1b2c6f9d1a4866
+- digest: sha256:2f013ea04bb383c3b6b646f0ab6e40bd489a6f27409eac6d67eb424f60a352ff
   name: oci.rrchnm.internal/rrchnm/va-petitions
